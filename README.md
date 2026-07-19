@@ -197,7 +197,7 @@ Dieses Projekt demonstriert **AI Engineering** jenseits einfacher Chatbot-Integr
 ## Autor
 
 Portfolio-Projekt — AI Engineering & Data Science  
-GitHub: [@dein-username](https://github.com/dein-username)
+GitHub: [@manuelflunger](https://github.com/manuelflunger)
 
 ---
 
