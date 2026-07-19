@@ -28,7 +28,8 @@ class FuelingEvent(BaseModel):
     )
     label: str = Field(description="Kurzer Titel, max. 5 Wörter")
     timing: str = Field(description="Kurzer Zeitpunkt, z.B. 'Vor dem Start' oder 'km 32'")
-    intake: str = Field(description="Konkrete Empfehlung, max. 15 Wörter")
+    intake: str = Field(description="Konkrete Empfehlung mit Grammangabe Kohlenhydrate")
+    carbs_g: int = Field(ge=0, description="Kohlenhydrate in Gramm für diesen Zeitpunkt")
 
 
 class PacingStrategy(BaseModel):
@@ -41,8 +42,8 @@ class PacingStrategy(BaseModel):
         description="Ein kurzer Satz (max. 120 Zeichen), warum das Puls-Limit gilt"
     )
     fueling_timeline: list[FuelingEvent] = Field(
-        min_length=3,
-        description="Zeitgesteuerter Ernährungsplan mit mindestens 3 Einträgen",
+        default_factory=list,
+        description="Wird vom System aus Physik-Berechnung befüllt",
     )
     recovery_shake: str = Field(
         description="Recovery-Empfeilung in einem kurzen Satz mit Mengenangaben (max. 25 Wörter)"

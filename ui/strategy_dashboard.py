@@ -8,6 +8,8 @@ import re
 import plotly.graph_objects as go
 import streamlit as st
 
+from tools.fueling_plan import build_fueling_timeline
+
 PLOT_LAYOUT = {
     "paper_bgcolor": "rgba(0,0,0,0)",
     "plot_bgcolor": "rgba(0,0,0,0)",
@@ -276,13 +278,28 @@ def _render_tip_rows(events: list[dict]) -> None:
             <div class="tip-row">
                 <div class="tip-time">{html.escape(event['timing'])}</div>
                 <div class="tip-body">
-                    <div class="tip-title">{html.escape(event['label'])}</div>
+                    <div class="tip-title">{html.escape(event['label'])} · {event.get('carbs_g', 0)} g KH</div>
                     <div class="tip-text">{html.escape(_short_text(event['intake'], 90))}</div>
                 </div>
             </div>
             """
         )
     st.markdown("".join(rows), unsafe_allow_html=True)
+
+
+def _ensure_fueling_timeline(strategy: dict, energy_metrics: dict | None) -> list[dict]:
+    """Nutzt die Physik-Berechnung, falls die KI-Timeline fehlt oder nicht passt."""
+    if not energy_metrics or not energy_metrics.get("carbohydrates_g"):
+        return strategy.get("fueling_timeline", [])
+
+    target = int(energy_metrics["carbohydrates_g"])
+    events = strategy.get("fueling_timeline") or []
+    planned = sum(int(e.get("carbs_g", 0)) for e in events)
+
+    if not events or planned != target:
+        return build_fueling_timeline(energy_metrics)
+
+    return events
 
 
 def render_strategy_dashboard(
@@ -299,7 +316,8 @@ def render_strategy_dashboard(
     remaining = _energy_remaining(fatigue["glycogen_depletion_percent"])
     energy_label, energy_color = _energy_status(remaining)
     max_hr = strategy["max_heart_rate_bpm"]
-    prep_fuel, ride_fuel = _split_fueling(strategy["fueling_timeline"])
+    fueling_timeline = _ensure_fueling_timeline(strategy, metrics)
+    prep_fuel, ride_fuel = _split_fueling(fueling_timeline)
 
     st.markdown("### Dein Tagesplan")
     st.caption("Alles Wichtige in drei Schritten — Vorbereitung, Fahrt, Nachbereitung.")
@@ -308,7 +326,11 @@ def render_strategy_dashboard(
     overview1.metric("Route", f"{metrics.get('distance_km', 0):.0f} km")
     overview2.metric("Höhenmeter", f"{metrics.get('elevation_m', 0):.0f} m")
     overview3.metric("Puls-Limit", f"{max_hr} bpm")
-    overview4.metric("Kohlenhydrate", f"{metrics.get('carbohydrates_g', 0):.0f} g")
+    overview4.metric(
+        "Kohlenhydrate",
+        f"{metrics.get('carbohydrates_g', 0):.0f} g",
+        "empfohlene Zufuhr",
+    )
 
     with st.container(border=True):
         _phase_header(
@@ -343,6 +365,8 @@ def render_strategy_dashboard(
         if prep_fuel:
             st.markdown("**Vor dem Losfahren**")
             _render_tip_rows(prep_fuel)
+            prep_carbs = sum(e.get("carbs_g", 0) for e in prep_fuel)
+            st.caption(f"Vorbereitung: **{prep_carbs} g** Kohlenhydrate (Teil der Gesamtzufuhr)")
 
     with st.container(border=True):
         _phase_header(
@@ -370,6 +394,14 @@ def render_strategy_dashboard(
         if ride_fuel:
             st.markdown("**Unterwegs**")
             _render_tip_rows(ride_fuel)
+            ride_carbs = sum(e.get("carbs_g", 0) for e in ride_fuel)
+            prep_carbs = sum(e.get("carbs_g", 0) for e in prep_fuel)
+            total_plan = ride_carbs + prep_carbs
+            target = int(metrics.get("carbohydrates_g", 0))
+            st.caption(
+                f"Fueling-Summe: **{total_plan} g** Kohlenhydrate "
+                f"(Ziel laut Berechnung: **{target} g** · ca. {metrics.get('carbs_per_hour_g', 0)} g/h)"
+            )
 
     with st.container(border=True):
         _phase_header(

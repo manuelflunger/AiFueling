@@ -6,6 +6,12 @@ Normale Apps zeigen dir, was du getan hast. Diese App sagt dir, **was du heute t
 
 ---
 
+## App-Demo
+
+**[Visual Walkthrough (PDF)](docs/AiFueling_Visual.pdf)** — zeigt die Web-App mit beiden Tabs (**Eingabe** und **Deine Strategie**) und einen vollständigen Beispiel-Durchlauf mit der Beispiel-Radfahrtroute **Kühtai** (`data/test_route.gpx`): GPX-Upload, berechnete Energie-/Kohlenhydrat-Werte, KI-Strategie und das 3-Phasen-Dashboard.
+
+---
+
 ## Highlights
 
 - **Multi-Agent-System** mit [CrewAI](https://github.com/crewAIInc/crewAI): Muskelanalyse und Strategieplanung in getrennten, spezialisierten Agenten
@@ -106,7 +112,9 @@ AiFueling/
 ├── ui/
 │   └── strategy_dashboard.py  # 3-Phasen-Dashboard (Tab 2)
 ├── data/
-│   └── test_route.gpx      # Beispiel-Route zum Testen
+│   └── test_route.gpx      # Beispiel-Route Kühtai zum Testen
+├── docs/
+│   └── AiFueling_Visual.pdf  # Screenshots beider Tabs (Beispiel-Durchlauf Kühtai)
 ├── requirements.txt
 └── .env                    # ANTHROPIC_API_KEY (nicht committen)
 ```
@@ -162,7 +170,7 @@ streamlit run main.py
 2. **„Generiere Strategie“** klicken — Agenten analysieren Route und Muskelstatus  
 3. **Tab „Deine Strategie“** — Tagesplan in drei Phasen ansehen  
 
-Zum Testen kannst du `data/test_route.gpx` verwenden.
+Zum Testen kannst du `data/test_route.gpx` verwenden (Beispiel-Route **Kühtai**). Einen visuellen Durchlauf mit beiden Tabs findest du im [PDF in `docs/`](docs/AiFueling_Visual.pdf).
 
 ---
 
@@ -170,7 +178,7 @@ Zum Testen kannst du `data/test_route.gpx` verwenden.
 
 ```
 Gym gestern:  "Leg Day — Kniebeugen 5×5, schwere Ausfallschritte"
-Route heute:  39 km · 1.446 hm (Test-Route)
+Route heute:  Kühtai · 39 km · 1.446 hm (data/test_route.gpx)
 Ergebnis:     Puls-Limit unter Max-Puls · Fueling vor & während der Fahrt · Recovery-Plan
 ```
 

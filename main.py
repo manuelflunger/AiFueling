@@ -75,14 +75,20 @@ def main():
                     "elevation_m": elevation,
                     "calories_kcal": energy_result["calories_kcal"],
                     "carbohydrates_g": energy_result["carbohydrates_g"],
+                    "estimated_duration_h": energy_result["estimated_duration_h"],
+                    "carbs_per_hour_g": energy_result["carbs_per_hour_g"],
                 }
 
                 st.markdown("### Berechnete Werte")
                 m1, m2, m3, m4 = st.columns(4)
                 m1.metric("Distanz", f"{distance:.2f} km")
                 m2.metric("Höhenmeter", f"{elevation:.0f} m")
-                m3.metric("Kalorien", f"{energy_result['calories_kcal']:.0f} kcal")
-                m4.metric("Kohlenhydrate", f"{energy_result['carbohydrates_g']:.0f} g")
+                m3.metric("Kalorien (Verbrauch)", f"{energy_result['calories_kcal']:.0f} kcal")
+                m4.metric(
+                    "Kohlenhydrate (Zufuhr)",
+                    f"{energy_result['carbohydrates_g']:.0f} g",
+                    f"~{energy_result['carbs_per_hour_g']} g/h · ca. {energy_result['estimated_duration_h']} h",
+                )
 
                 if parsed_gpx["profile"]:
                     render_elevation_profile(parsed_gpx["profile"], chart_key="elevation_setup")
@@ -95,9 +101,14 @@ def main():
                             elevation_m=elevation,
                             gym_training=gym_training.strip(),
                             ftp_max_hr=int(ftp_max_hr),
+                            energy_metrics=energy_result,
                         )
                         st.session_state.fatigue = crew_result["fatigue"]
                         st.session_state.strategy = crew_result["strategy"]
+                        st.session_state.energy_metrics = {
+                            **st.session_state.energy_metrics,
+                            **crew_result["energy_metrics"],
+                        }
                         st.success("Strategie erfolgreich generiert!")
                     except Exception as exc:
                         st.error(f"Strategie-Generierung fehlgeschlagen: {exc}")
