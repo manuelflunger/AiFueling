@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AI Fueling Test">
+  <trk>
+    <name>Test Route Berg</name>
+    <trkseg>
+      <trkpt lat="47.2692" lon="11.4041"><ele>574.0</ele></trkpt>
+      <trkpt lat="47.2500" lon="11.3000"><ele>1200.0</ele></trkpt>
+      <trkpt lat="47.2100" lon="11.0000"><ele>2020.0</ele></trkpt>
+      <trkpt lat="47.2000" lon="10.9000"><ele>1500.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

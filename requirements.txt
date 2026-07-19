@@ -1,0 +1,7 @@
+streamlit
+plotly
+gpxpy
+crewai
+anthropic
+python-dotenv
+pydantic
